@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pirámide con CesiumJS</title>
+
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css"
+          rel="stylesheet">
+
+    <style>
+        html, body, #cesiumContainer {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="cesiumContainer"></div>
+
+<script>
+
+const viewer = new Cesium.Viewer("cesiumContainer", {
+    animation: false,
+    timeline: false,
+    baseLayerPicker: false,
+    geocoder: false,
+    homeButton: false,
+    sceneModePicker: false,
+    navigationHelpButton: false,
+    fullscreenButton: false,
+    baseLayer: false
+});
+
+viewer.scene.globe.baseColor =
+    Cesium.Color.fromCssColorString("#C2B280");
+
+viewer.scene.globe.enableLighting = true;
+
+// Coordenadas geográficas de la pirámide
+const longitud = 31.1342;
+const latitud = 29.9792;
+
+// Dimensiones en metros
+const lado = 230;
+const altura = 146;
+
+// Centro de la pirámide
+const centro = Cesium.Cartesian3.fromDegrees(
+    longitud, latitud, 0
+);
+
+// Sistema de coordenadas local
+const matriz = Cesium.Transforms.eastNorthUpToFixedFrame(
+    centro
+);
+
+// Convertir coordenadas locales a globales
+function punto(x, y, z) {
+
+    return Cesium.Matrix4.multiplyByPoint(
+        matriz,
+        new Cesium.Cartesian3(x, y, z),
+        new Cesium.Cartesian3()
+    );
+}
+
+// Crear los cinco vértices
+const A = punto(-lado / 2, -lado / 2, 0);
+const B = punto( lado / 2, -lado / 2, 0);
+const C = punto( lado / 2,  lado / 2, 0);
+const D = punto(-lado / 2,  lado / 2, 0);
+
+const E = punto(0, 0, altura);
+
+// Función para construir una cara
+function crearCara(vertices, color) {
+
+    return viewer.entities.add({
+
+        polygon: {
+            hierarchy: new Cesium.PolygonHierarchy(
+                vertices
+            ),
+
+            perPositionHeight: true,
+
+            material: Cesium.Color.fromCssColorString(
+                color
+            ),
+
+            outline: true,
+
+            outlineColor: Cesium.Color.fromCssColorString(
+                "#8B7355"
+            )
+        }
+    });
+}
+
+// Cuatro caras triangulares
+crearCara([A, B, E], "#D6B878");
+crearCara([B, C, E], "#C6A568");
+crearCara([C, D, E], "#B99A60");
+crearCara([D, A, E], "#E5C88B");
+
+// Base cuadrada
+crearCara([D, C, B, A], "#A88B55");
+
+// Posicionar la cámara
+viewer.camera.lookAt(
+
+    punto(0, 0, altura / 3),
+
+    new Cesium.HeadingPitchRange(
+        Cesium.Math.toRadians(35),
+        Cesium.Math.toRadians(-25),
+        650
+    )
+);
+
+viewer.camera.lookAtTransform(
+    Cesium.Matrix4.IDENTITY
+);
+
+</script>
+
+</body>
+</html>
